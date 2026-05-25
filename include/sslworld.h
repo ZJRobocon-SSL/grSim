@@ -42,7 +42,7 @@ Copyright (C) 2011, Parsian Robotic Center (eew.aut.ac.ir/~parsian/grsim)
 
 #include "zss_cmd.pb.h"
 
-#define WALL_COUNT 10
+#define WALL_COUNT 12
 
 class RobotsFomation;
 class SendingPacket {
