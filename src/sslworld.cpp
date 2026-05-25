@@ -733,6 +733,7 @@ bool SSLWorld::getCamPos(int id, double& cam_x, double& cam_y, double& cam_h){
     cam_x = cfg->Field_Length()/4*_CAM_CX[id];
     cam_y = cfg->Field_Width()/4*_CAM_CY[id];
     cam_h = cfg->camera_height();
+    return true;
 }
 bool SSLWorld::ballBlockedByRobot(int cam_id,double robot_x,double robot_y,double ball_x,double ball_y,double ball_z){
     cam_id %= _CAM_NUM;
