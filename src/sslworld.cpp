@@ -539,6 +539,7 @@ void SSLWorld::addRobotStatus(ZSS::New::Robots_Status& robotsPacket, int robotID
 {
     auto* robot_status = robotsPacket.add_robots_status();
     robot_status->set_robot_id(robotID);
+    robot_status->set_team(team == 0 ? ZSS::New::BLUE : ZSS::New::YELLOW);
 
     if (infrared)
         robot_status->set_infrared(1);
