@@ -663,7 +663,7 @@ void SSLWorld::recvActions()
                 robots[id]->kicker->setRoller(rolling);
             }
         }
-        if (packet.has_replacement())
+        if (packet.has_replacement() && cfg->AllowReplacement())
         {
             for (int i=0;i<packet.replacement().robots_size();i++)
             {
