@@ -174,46 +174,58 @@ SSLWorld::SSLWorld(QGLWidget* parent,ConfigWidget* _cfg,RobotsFomation *form1,Ro
                              siz_x, thick, siz_z,
                              tone, tone, tone);
     
-    walls[2] = new PFixedBox(pos_x, -thick/2, pos_z,
-                             thick, siz_y, siz_z,
+    const double gthick = cfg->Goal_Thickness();
+    const double gpos_y = (cfg->Goal_Width() + gthick) / 2.0;
+    const double side_seg = pos_y - gpos_y;
+    const double right_seg_center = (pos_y + gpos_y) / 2.0;
+    const double left_seg_center = -right_seg_center;
+
+    walls[2] = new PFixedBox(pos_x, right_seg_center, pos_z,
+                             thick, side_seg, siz_z,
                              tone, tone, tone);
 
-    walls[3] = new PFixedBox(-pos_x, thick/2, pos_z,
-                             thick, siz_y, siz_z,
+    walls[3] = new PFixedBox(pos_x, left_seg_center, pos_z,
+                             thick, side_seg, siz_z,
+                             tone, tone, tone);
+
+    walls[4] = new PFixedBox(-pos_x, right_seg_center, pos_z,
+                             thick, side_seg, siz_z,
+                             tone, tone, tone);
+
+    walls[5] = new PFixedBox(-pos_x, left_seg_center, pos_z,
+                             thick, side_seg, siz_z,
                              tone, tone, tone);
     
     // Goal walls
     
-    const double gthick = cfg->Goal_Thickness();
     const double gpos_x = (cfg->Field_Length() + gthick) / 2.0 + cfg->Goal_Depth();
-    const double gpos_y = (cfg->Goal_Width() + gthick) / 2.0;
     const double gpos_z = cfg->Goal_Height() / 2.0;
     const double gsiz_x = cfg->Goal_Depth() + gthick;
     const double gsiz_y = cfg->Goal_Width();
     const double gsiz_z = cfg->Goal_Height();
     const double gpos2_x = (cfg->Field_Length() + gsiz_x) / 2.0;
 
-    walls[4] = new PFixedBox(gpos_x, 0.0, gpos_z,
+    walls[6] = new PFixedBox(gpos_x, 0.0, gpos_z,
                              gthick, gsiz_y, gsiz_z,
                              tone, tone, tone);
     
-    walls[5] = new PFixedBox(gpos2_x, -gpos_y, gpos_z,
+    walls[7] = new PFixedBox(gpos2_x, -gpos_y, gpos_z,
                              gsiz_x, gthick, gsiz_z,
                              tone, tone, tone);
     
-    walls[6] = new PFixedBox(gpos2_x, gpos_y, gpos_z,
+    walls[8] = new PFixedBox(gpos2_x, gpos_y, gpos_z,
                              gsiz_x, gthick, gsiz_z,
                              tone, tone, tone);
 
-    walls[7] = new PFixedBox(-gpos_x, 0.0, gpos_z,
+    walls[9] = new PFixedBox(-gpos_x, 0.0, gpos_z,
                              gthick, gsiz_y, gsiz_z,
                              tone, tone, tone);
     
-    walls[8] = new PFixedBox(-gpos2_x, -gpos_y, gpos_z,
+    walls[10] = new PFixedBox(-gpos2_x, -gpos_y, gpos_z,
                              gsiz_x, gthick, gsiz_z,
                              tone, tone, tone);
     
-    walls[9] = new PFixedBox(-gpos2_x, gpos_y, gpos_z,
+    walls[11] = new PFixedBox(-gpos2_x, gpos_y, gpos_z,
                              gsiz_x, gthick, gsiz_z,
                              tone, tone, tone);
     
@@ -527,6 +539,7 @@ void SSLWorld::addRobotStatus(ZSS::New::Robots_Status& robotsPacket, int robotID
 {
     auto* robot_status = robotsPacket.add_robots_status();
     robot_status->set_robot_id(robotID);
+    robot_status->set_team(team == 0 ? ZSS::New::BLUE : ZSS::New::YELLOW);
 
     if (infrared)
         robot_status->set_infrared(1);
@@ -650,7 +663,7 @@ void SSLWorld::recvActions()
                 robots[id]->kicker->setRoller(rolling);
             }
         }
-        if (packet.has_replacement())
+        if (packet.has_replacement() && cfg->AllowReplacement())
         {
             for (int i=0;i<packet.replacement().robots_size();i++)
             {
@@ -733,6 +746,7 @@ bool SSLWorld::getCamPos(int id, double& cam_x, double& cam_y, double& cam_h){
     cam_x = cfg->Field_Length()/4*_CAM_CX[id];
     cam_y = cfg->Field_Width()/4*_CAM_CY[id];
     cam_h = cfg->camera_height();
+    return true;
 }
 bool SSLWorld::ballBlockedByRobot(int cam_id,double robot_x,double robot_y,double ball_x,double ball_y,double ball_z){
     cam_id %= _CAM_NUM;

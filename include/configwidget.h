@@ -178,6 +178,7 @@ public:
   DEF_VALUE(std::string,String,VisionMulticastAddr)  
   DEF_VALUE(int,Int,VisionMulticastPort)  
   DEF_VALUE(int,Int,CommandListenPort)
+  DEF_VALUE(bool,Bool,AllowReplacement)
   DEF_VALUE(int,Int,BlueStatusSendPort)
   DEF_VALUE(int,Int,YellowStatusSendPort)
   DEF_VALUE(int,Int,sendDelay)
